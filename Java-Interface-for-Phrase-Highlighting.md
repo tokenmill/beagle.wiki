@@ -96,6 +96,7 @@ Phrase: "Johnson presidency"
 DictionaryEntry dictionaryEntry = new DictionaryEntry("Johnson presidency");
 
 dictionaryEntry.setStem(true);
+dictionaryEntry.setStemmer("english");
 
 Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry));
 Collection<Annotation> annotations = annotator.annotate("Johnson's presidency marked the peak of modern liberalism after the New Deal era.");
