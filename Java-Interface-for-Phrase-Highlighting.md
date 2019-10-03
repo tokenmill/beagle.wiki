@@ -21,7 +21,7 @@ Beagle is deployed on [Maven Central](https://search.maven.org/search?q=g:lt.tok
 </dependency>
 ```
 
-## Basic Example
+## Exact Phrase Highlighting Example
 
 ```
 Text: "Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969."
@@ -157,12 +157,36 @@ Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (
 annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset() + " with meta: " + s.meta()));
 ```
 
-## Dictionary Validation
-
-## Dictionary Optimization
-
-## Defining tokenizer
 
 ## Annotation Merging
 
+```
+Text: "Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969."
+Phrases: "Baines" and "Lyndon Baines Johnson"
+```
+
+```java
+DictionaryEntry dictionaryEntry1 = new DictionaryEntry("Baines");
+DictionaryEntry dictionaryEntry2 = new DictionaryEntry("Lyndon Baines Johnson");
+Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry1, dictionaryEntry2));
+
+HashMap<String, Object> annotationOptions = new HashMap<>();
+annotationOptions.put("merge-annotations?", false);
+Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969.",
+        annotationOptions);
+annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset() + " with meta: " + s.meta()));
+
+//=> Annotated: 'Baines' at offset: 7:13 with meta: {}
+//=> Annotated: 'Lyndon Baines Johnson' at offset: 0:21 with meta: {}
+
+annotationOptions.put("merge-annotations?", true);
+        
+annotations = annotator.annotate("Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969.",
+        annotationOptions);
+annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset() + " with meta: " + s.meta()));
+//=> Annotated: 'Lyndon Baines Johnson' at offset: 0:21 with meta: {}
+```
+
 ## Combinations 
+
+Options for dictionary entries are independent. This means that every dictionary entry can have a separate set of options enabled. E.g. two dictionary entries can use stemmers for different languages.
