@@ -17,7 +17,7 @@ Beagle is deployed on [Maven Central](https://search.maven.org/search?q=g:lt.tok
 <dependency>
   <groupId>lt.tokenmill</groupId>
   <artifactId>beagle</artifactId>
-  <version>0.3.0</version>
+  <version>0.3.1</version>
 </dependency>
 ```
 
