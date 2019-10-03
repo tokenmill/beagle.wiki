@@ -7,7 +7,7 @@ Beagle phrase highlighting exposes options to control:
 - assigning metadata,
 - combining all the options.
 
-Examples will be given using Beagle for processing text snippets from texts about on of the most famous Beagle owners [Lyndon B. Johnson](http://www.pawbuzz.com/6-celebrity-beagle-owners/).
+Examples will be given using Beagle library for processing text snippets from texts about one of the most famous beagle owners [Lyndon B. Johnson](http://www.pawbuzz.com/6-celebrity-beagle-owners/).
 
 ## Prerequisites
 
@@ -57,7 +57,7 @@ Phrase: "LYNDON BAINES JOHNSON"
 ```
 
 ```java
-DictionaryEntry dictionaryEntry = new DictionaryEntry("LYNDON Baines Johnson");
+DictionaryEntry dictionaryEntry = new DictionaryEntry("LYNDON BBAINES JOHNSON");
 
 dictionaryEntry.setCaseSensitive(false);
 
@@ -76,15 +76,14 @@ Phrase: "Lyndon Baines Johnson was naive"
 ```
 
 ```java
-DictionaryEntry dictionaryEntry = new DictionaryEntry("Lyndon Baines Johnson was naive");
+DictionaryEntry dictionaryEntry = new DictionaryEntry("Lyndon Baines Johnson was a naive");
 
 dictionaryEntry.setAsciiFold(true);
-
 Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry));
-Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson was naïve kid from Brooklyn.");
-annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
+Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson was a naïve kid from Stonewall, Texas.");
+annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));ach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
 
-// => Annotated: 'Lyndon Baines Johnson was naïve' at offset: 0:31
+// => Annotated: 'Lyndon Baines Johnson was a naïve' at offset: 0:33
 ```
 ## Stemming
 
@@ -104,12 +103,59 @@ annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at 
 
 // => Annotated: 'Johnson's presidency' at offset: 0:20
 ```
-
 ## Phrase Slop
+```
+Text: "Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969."
+Phrase: "Lyndon Johnson"
+```
+
+```java
+DictionaryEntry dictionaryEntry = new DictionaryEntry("Lyndon Johnson");
+
+dictionaryEntry.setSlop(1);
+
+Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry));
+Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969.");
+annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
+```
 
 ## Synonymous Phrases
 
+```
+Text: "Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969."
+Phrase: "Lyndon Johnson" with a synonym "JBL"
+```
+
+```java
+DictionaryEntry dictionaryEntry = new DictionaryEntry("Lyndon Baines Johnson");dictionaryEntry.setId("lyndon-baines-johnson");
+
+dictionaryEntry.setSynonyms(Arrays.asList("LBJ"));
+
+Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry));
+Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969.");
+annotations.forEach(s -> System.out.println("Annotated: dictioanryEntryId=" + s.dictionaryEntryId() + ": \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
+// => Annotated: dictioanryEntryId=lyndon-baines-johnson: 'Lyndon Baines Johnson' at offset: 0:21
+// => Annotated: dictioanryEntryId=lyndon-baines-johnson: 'LBJ' at offset: 99:102
+```
+
 ## Metadata
+
+```
+Text: "Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969."
+Phrase: "Lyndon Johnson" with a metadata map {"email": "demo@example.com"} 
+```
+
+```java
+DictionaryEntry dictionaryEntry = new DictionaryEntry("Lyndon Baines Johnson");
+
+HashMap<String, String> meta = new HashMap<>();
+meta.put("email", "demo@example.com");
+dictionaryEntry.setMeta(meta);
+
+Annotator annotator = new Annotator(Arrays.asList(dictionaryEntry));
+Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (/ˈlɪndən ˈbeɪnz/; August 27, 1908 – January 22, 1973), often referred to as LBJ, was an American politician who served as the 36th president of the United States from 1963 to 1969.");
+annotations.forEach(s -> System.out.println("Annotated: \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset() + " with meta: " + s.meta()));
+```
 
 ## Dictionary Validation
 
