@@ -4,6 +4,7 @@ Beagle phrase highlighting exposes options to control:
 - stemming support for various languages,
 - phrase slop,
 - defining synonymous phrases,
+- tokenization,
 - assigning metadata,
 - combining all the options.
 
@@ -148,6 +149,31 @@ Collection<Annotation> annotations = annotator.annotate("Lyndon Baines Johnson (
 annotations.forEach(s -> System.out.println("Annotated: dictioanryEntryId=" + s.dictionaryEntryId() + ": \'" + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
 // => Annotated: dictioanryEntryId=lyndon-baines-johnson: 'Lyndon Baines Johnson' at offset: 0:21
 // => Annotated: dictioanryEntryId=lyndon-baines-johnson: 'LBJ' at offset: 99:102
+```
+
+## Tokenization
+
+```
+Text: "\"War on Poverty\" and healthcare reform"
+Phrases: 
+    A) "\"War on Poverty\"" with a standard tokenizer
+    B) "\"War on Poverty\"" with a whitespace tokenizer
+```
+
+```java
+DictionaryEntry dictionaryEntryA = new DictionaryEntry("\"War on Poverty\"");
+dictionaryEntryA.setId("A");
+dictionaryEntryA.setTokenizer("standard");
+DictionaryEntry dictionaryEntryB = new DictionaryEntry("\"War on Poverty\"");
+dictionaryEntryB.setId("B");
+dictionaryEntryB.setTokenizer("whitespace");
+Annotator annotator = new Annotator(Arrays.asList(dictionaryEntryA, dictionaryEntryB));
+Collection<Annotation> annotations = annotator.annotate("\"War on Poverty\" and healthcare reform");
+annotations.forEach(s -> System.out.println("Annotated: \' dictioanryEntryId=\"" + s.dictionaryEntryId() + "\" " + s.text() + "\' at offset: " + s.beginOffset() + ":" + s.endOffset()));
+        
+
+//=> Annotated: ' dictioanryEntryId="A" War on Poverty' at offset: 1:15
+//=> Annotated: ' dictioanryEntryId="B" "War on Poverty"' at offset: 0:16
 ```
 
 ## Metadata
