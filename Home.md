@@ -1,3 +1,3 @@
 Welcome to the beagle wiki!
 
-- [Java Interface Examples](java-interface)
+- [Java Interface Examples](Java-Interface-for-Phrase-Highlighting)
